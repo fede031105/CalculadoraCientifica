@@ -1,26 +1,24 @@
-# Etapa 1: Construcción (Build) usando Java 21
+# Etapa 1: Construcción
 FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copiar el archivo pom.xml y descargar dependencias
+# Copiar el pom.xml que está en la raíz
 COPY pom.xml .
-RUN mvn dependency:go-offline
 
-# Copiar el código fuente
-COPY src ./src
+# NOTA: Según tu imagen image_cb7dde.png, el código está en cientifica/cientifica/src
+# Copiamos la carpeta completa para que Maven encuentre los archivos
+COPY cientifica/cientifica/src ./src
 
-# Empaquetar la aplicación ignorando los tests para un despliegue más rápido
+# Empaquetar
 RUN mvn clean package -DskipTests
 
-# Etapa 2: Ejecución (Run) usando Java 21
+# Etapa 2: Ejecución
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Copiar el archivo .jar generado en la etapa 1
+# El archivo .jar se genera dentro de target/
 COPY --from=build /app/target/*.jar app.jar
 
-# Exponer el puerto que usa Spring Boot por defecto
 EXPOSE 8080
 
-# Comando para iniciar la aplicación
 ENTRYPOINT ["java", "-jar", "app.jar"]
